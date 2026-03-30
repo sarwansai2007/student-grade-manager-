@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradePoint — Student Grade Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b12;--sf:#0f1219;--sf2:#161a24;--sf3:#1c2130;
+  --bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.13);
+  --sa:#00e5a0;--sg:rgba(0,229,160,0.14);
+  --aa:#ff6b35;--ag:rgba(255,107,53,0.14);
+  --bl:#4f9cf9;--yl:#fbbf24;--pu:#a78bfa;--re:#ef4444;
+  --tx:#e8eaf0;--mu:#5c6478;--mu2:#8892a4;
+  --fn:'Syne',sans-serif;--mo:'DM Mono',monospace;
+  --ac:var(--sa);--gl:var(--sg);--r:12px;
+}
+body{font-family:var(--fn);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.page{display:none;min-height:100vh}
+.page.active{display:flex}
+
+/* ─── LOGIN ─── */
+#pg-login{align-items:center;justify-content:center;position:relative;overflow:hidden}
+#pg-login::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 15% 25%,rgba(0,229,160,.07),transparent 65%),
+             radial-gradient(ellipse 60% 70% at 85% 75%,rgba(255,107,53,.07),transparent 65%)}
+#pg-login::after{content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:52px 52px}
+.lw{position:relative;z-index:10;width:100%;max-width:480px;padding:20px;
+  animation:fadeUp .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:24px;justify-content:center}
+.lmark{width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--sa),#00b37a);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;color:#080b12;
+  box-shadow:0 0 28px var(--sg);transition:all .4s}
+.lmark.am{background:linear-gradient(135deg,var(--aa),#c94015);box-shadow:0 0 28px var(--ag)}
+.ltxt{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.ltxt em{font-style:normal;color:var(--sa);transition:color .4s}
+.ltxt em.am{color:var(--aa)}
+
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;
+  padding:32px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.025)}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;
+  background:var(--sf2);border-radius:11px;padding:4px;
+  margin-bottom:26px;border:1px solid var(--bd)}
+.tab{padding:9px 6px;border-radius:8px;border:none;background:transparent;
+  color:var(--mu2);font-family:var(--fn);font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.on{background:var(--ac);color:#080b12;font-weight:700;box-shadow:0 3px 14px var(--gl)}
+
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+  border-radius:99px;font-size:11px;font-weight:600;font-family:var(--mo);
+  letter-spacing:.5px;text-transform:uppercase;border:1px solid;margin-bottom:10px}
+.bdg.s{color:var(--sa);border-color:rgba(0,229,160,.25);background:rgba(0,229,160,.05)}
+.bdg.a{color:var(--aa);border-color:rgba(255,107,53,.25);background:rgba(255,107,53,.05)}
+.bdg.b{color:var(--bl);border-color:rgba(79,156,249,.25);background:rgba(79,156,249,.05)}
+.bdg.y{color:var(--yl);border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.05)}
+.bdg.p{color:var(--pu);border-color:rgba(167,139,250,.25);background:rgba(167,139,250,.05)}
+
+h1.ttl{font-size:21px;font-weight:800;letter-spacing:-.4px;margin-bottom:5px}
+p.sub{font-size:12px;color:var(--mu2);font-family:var(--mo)}
+
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:11px;font-weight:600;color:var(--mu);
+  letter-spacing:.8px;text-transform:uppercase;font-family:var(--mo);margin-bottom:6px}
+.fi{position:relative;display:flex;align-items:center}
+.fic{position:absolute;left:13px;font-size:15px;color:var(--mu);pointer-events:none;transition:color .3s}
+.fi:focus-within .fic{color:var(--ac)}
+input,select{width:100%;padding:11px 13px 11px 40px;background:var(--sf2);
+  border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);
+  font-family:var(--mo);font-size:13px;outline:none;transition:all .3s;-webkit-appearance:none;appearance:none}
+input[type=date]{padding-left:40px;color-scheme:dark}
+input::placeholder{color:rgba(92,100,120,.7)}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--gl);background:#111520}
+select option{background:var(--sf2);color:var(--tx)}
+.eybtn{position:absolute;right:12px;background:none;border:none;color:var(--mu);
+  cursor:pointer;font-size:14px;padding:2px;line-height:1;transition:color .2s}
+.eybtn:hover{color:var(--tx)}
+.hint{margin-top:4px;font-size:10px;font-family:var(--mo);color:var(--mu);padding-left:2px}
+.hint em{font-style:normal;color:var(--ac)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.opts{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chk{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;
+  color:var(--mu2);font-family:var(--mo)}
+.chk input[type=checkbox]{width:15px;height:15px;padding:0;accent-color:var(--ac)}
+.lnk{font-size:12px;color:var(--mu2);font-family:var(--mo);cursor:pointer;transition:color .2s}
+.lnk:hover{color:var(--ac)}
+
+.btnp{width:100%;padding:13px;border:none;border-radius:var(--r);
+  background:var(--ac);color:#080b12;font-family:var(--fn);font-size:14px;
+  font-weight:800;cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 5px 22px var(--gl)}
+.btnp:hover{transform:translateY(-1px);box-shadow:0 9px 30px var(--gl)}
+.btnp:active{transform:translateY(1px)}
+.btnp:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.binn{display:flex;align-items:center;justify-content:center;gap:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spn{width:15px;height:15px;border:2px solid rgba(8,11,18,.25);
+  border-top-color:#080b12;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.ld .spn{display:block}.ld .bt{display:none}
+
+.dvdr{display:flex;align-items:center;gap:12px;margin:16px 0}
+.dvdr::before,.dvdr::after{content:'';flex:1;height:1px;background:var(--bd)}
+.dvdr span{font-size:10px;color:var(--mu);font-family:var(--mo);letter-spacing:.5px;white-space:nowrap}
+
+/* Google button */
+.gbtn{width:100%;padding:12px;background:#fff;border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r);color:#3c4043;font-family:var(--fn);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.gbtn:hover{background:#f8f9fa;box-shadow:0 4px 20px rgba(0,0,0,.4);transform:translateY(-1px)}
+.gbtn:active{transform:translateY(0)}
+.gbtn svg{flex-shrink:0}
+
+.sso2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.ssob{display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px;background:var(--sf2);border:1px solid var(--bd);
+  border-radius:var(--r);color:var(--tx);font-family:var(--mo);font-size:11px;
+  cursor:pointer;transition:all .2s}
+.ssob:hover{border-color:var(--ac);background:#111520}
+
+.fn2{text-align:center;margin-top:16px;font-size:11px;color:var(--mu);font-family:var(--mo)}
+.fn2 a{color:var(--ac);cursor:pointer;font-weight:600}
+
+/* ─── PENDING SCREEN ─── */
+#pg-pending{align-items:center;justify-content:center;background:var(--bg)}
+.pending-box{text-align:center;max-width:400px;padding:40px 20px}
+.pending-icon{font-size:56px;margin-bottom:20px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pending-box h2{font-size:22px;font-weight:800;margin-bottom:10px}
+.pending-box p{font-size:13px;color:var(--mu2);font-family:var(--mo);line-height:1.6;margin-bottom:6px}
+.pid-display{display:inline-block;padding:6px 16px;background:var(--sf2);
+  border:1px solid var(--bd2);border-radius:99px;font-family:var(--mo);font-size:12px;
+  color:var(--bl);margin:12px 0}
+.pending-steps{text-align:left;background:var(--sf);border:1px solid var(--bd);
+  border-radius:14px;padding:20px;margin:16px 0}
+.step{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.step:last-child{margin-bottom:0}
+.snum{width:24px;height:24px;border-radius:50%;background:var(--sf2);border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+  color:var(--bl);flex-shrink:0;margin-top:1px}
+.snum.done{background:rgba(0,229,160,.15);border-color:var(--sa);color:var(--sa)}
+.step-text{font-size:12px;font-family:var(--mo);color:var(--mu2);line-height:1.5}
+.step-text strong{color:var(--tx)}
+
+/* ─── DASHBOARD SHELL ─── */
+#pg-student,#pg-admin{flex-direction:row}
+.sb{width:220px;min-height:100vh;background:var(--sf);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;padding:20px 0;flex-shrink:0;position:sticky;top:0;height:100vh}
+.sblogo{display:flex;align-items:center;gap:10px;padding:0 18px 22px}
+.sblogo .sm{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:16px;color:#080b12}
+.sm.sc{background:linear-gradient(135deg,var(--sa),#00b37a)}
+.sm.ac{background:linear-gradient(135deg,var(--aa),#c94015)}
+.sblogo span{font-size:16px;font-weight:800;letter-spacing:-.3px}
+
+.nvsec{padding:0 10px;margin-bottom:6px}
+.nvlbl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:var(--mu);font-family:var(--mo);padding:6px 8px 4px}
+.nvi{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+  cursor:pointer;font-size:13px;font-weight:600;color:var(--mu2);transition:all .2s;margin-bottom:2px}
+.nvi:hover{background:var(--sf2);color:var(--tx)}
+.nvi.on{background:var(--sf3);color:var(--tx)}
+.nvi .ni{font-size:16px;width:22px;text-align:center}
+.nvb{margin-left:auto;padding:2px 7px;border-radius:99px;font-size:10px;font-family:var(--mo);font-weight:600}
+.nvb.g{background:rgba(0,229,160,.15);color:var(--sa)}
+.nvb.o{background:rgba(255,107,53,.15);color:var(--aa)}
+.nvb.b{background:rgba(79,156,249,.15);color:var(--bl)}
+
+.sbbot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--bd)}
+.sbu{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;
+  cursor:pointer;transition:background .2s}
+.sbu:hover{background:var(--sf2)}
+.ava{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:700;color:#080b12;flex-shrink:0}
+.sbui{flex:1;min-width:0}
+.sbui .un{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbui .ui2{font-size:10px;color:var(--mu);font-family:var(--mo)}
+.sblg{font-size:16px;color:var(--mu);cursor:pointer;transition:color .2s;padding:4px}
+.sblg:hover{color:var(--aa)}
+
+/* ─── MAIN ─── */
+.main{flex:1;overflow-y:auto;padding:28px;background:var(--bg)}
+.phdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;gap:12px}
+.phdr h2{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.phdr p{font-size:12px;color:var(--mu2);font-family:var(--mo);margin-top:3px}
+.bts{padding:8px 16px;border-radius:9px;border:none;cursor:pointer;
+  font-family:var(--fn);font-size:12px;font-weight:700;transition:all .2s;white-space:nowrap}
+.bta{background:var(--aa);color:#080b12;box-shadow:0 3px 12px var(--ag)}
+.bta:hover{transform:translateY(-1px)}
+.btb{background:transparent;border:1px solid var(--bd2);color:var(--tx)}
+.btb:hover{border-color:var(--ac);color:var(--ac)}
+.btg{background:var(--sa);color:#080b12;box-shadow:0 3px 12px var(--sg)}
+.btg:hover{transform:translateY(-1px)}
+
+.sgrid{display:grid;gap:14px;margin-bottom:22px}
+.sg3{grid-template-columns:repeat(3,1fr)}.sg4{grid-template-columns:repeat(4,1fr)}
+.sc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.sc .sv{font-size:26px;font-weight:800;margin-bottom:2px}
+.sc .sl{font-size:11px;color:var(--mu2);font-family:var(--mo)}
+.sc .sd{font-size:10px;font-family:var(--mo);margin-top:5px}
+.up{color:var(--sa)}.dn{color:var(--aa)}
+
+.sec{background:var(--sf);border:1px solid var(--bd);border-radius:14px;
+  overflow:hidden;margin-bottom:18px}
+.sech{display:flex;align-items:center;justify-content:space-between;
+  padding:15px 20px;border-bottom:1px solid var(--bd)}
+.sech h3{font-size:14px;font-weight:700}
+.sech p{font-size:11px;color:var(--mu2);font-family:var(--mo)}
+
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:10px 16px;text-align:left;font-size:10px;text-transform:uppercase;
+  letter-spacing:.8px;font-family:var(--mo);color:var(--mu);background:var(--sf2)}
+.tbl td{padding:10px 16px;font-size:12px;font-family:var(--mo);
+  border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+.nm{font-family:var(--fn);font-size:13px;font-weight:600;color:var(--tx)}
+.em{color:var(--mu2);font-size:11px;margin-top:1px}
+
+.pll{display:inline-flex;align-items:center;justify-content:center;
+  padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;font-family:var(--mo)}
+.pll.A{background:rgba(0,229,160,.12);color:var(--sa)}
+.pll.B{background:rgba(79,156,249,.12);color:var(--bl)}
+.pll.C{background:rgba(251,191,36,.12);color:var(--yl)}
+.pll.D{background:rgba(255,107,53,.12);color:var(--aa)}
+.pll.F{background:rgba(239,68,68,.12);color:var(--re)}
+.pll.active{background:rgba(0,229,160,.1);color:var(--sa)}
+.pll.inactive{background:rgba(255,107,53,.1);color:var(--aa)}
+.pll.pending{background:rgba(251,191,36,.1);color:var(--yl)}
+.pll.approved{background:rgba(0,229,160,.1);color:var(--sa)}
+.pll.rejected{background:rgba(239,68,68,.1);color:var(--re)}
+
+.gb{display:flex;align-items:center;gap:8px}
+.gbt{flex:1;height:5px;background:var(--sf3);border-radius:99px;overflow:hidden}
+.gbf{height:100%;border-radius:99px;background:var(--sa);transition:width .6s}
+
+/* profile */
+.pcard{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;
+  padding:20px;background:var(--sf2);border-radius:12px;margin-bottom:16px}
+.pava{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:26px;font-weight:800;color:#080b12}
+.pnm{font-size:18px;font-weight:800;margin-bottom:2px}
+.pid2{font-size:12px;color:var(--mu);font-family:var(--mo);margin-bottom:8px}
+.ptgs{display:flex;gap:7px;flex-wrap:wrap}
+
+/* modal */
+.mbg{position:fixed;inset:0;background:rgba(8,11,18,.88);
+  display:flex;align-items:center;justify-content:center;z-index:9000;
+  opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px)}
+.mbg.op{opacity:1;pointer-events:all}
+.modal{background:var(--sf);border:1px solid var(--bd2);border-radius:18px;
+  padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;
+  transform:scale(.95) translateY(12px);transition:transform .3s;
+  box-shadow:0 40px 100px rgba(0,0,0,.7)}
+.mbg.op .modal{transform:scale(1) translateY(0)}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.mhd h3{font-size:17px;font-weight:800}
+.mclose{background:none;border:none;color:var(--mu);font-size:20px;cursor:pointer;
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;transition:all .2s;line-height:1}
+.mclose:hover{background:var(--sf2);color:var(--tx)}
+
+/* Google OAuth modal */
+.goauth{text-align:center;padding:10px 0}
+.goauth .gicon{font-size:48px;margin-bottom:16px}
+.goauth h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.goauth p{font-size:12px;color:var(--mu2);font-family:var(--mo);margin-bottom:20px;line-height:1.6}
+.gacc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.gacc{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--sf2);border:1px solid var(--bd);border-radius:12px;
+  cursor:pointer;transition:all .2s;text-align:left}
+.gacc:hover{border-color:var(--bl);background:#111520}
+.gacc .gavt{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.gacc .gnm{font-size:13px;font-weight:600;color:var(--tx)}
+.gacc .gml{font-size:11px;color:var(--mu2);font-family:var(--mo)}
+.gdiv{text-align:center;font-size:11px;color:var(--mu);font-family:var(--mo);
+  margin:12px 0;position:relative}
+.gdiv::before,.gdiv::after{content:'';position:absolute;top:50%;width:35%;height:1px;background:var(--bd)}
+.gdiv::before{left:0}.gdiv::after{right:0}
+
+/* search */
+.sbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.swrp{flex:1;position:relative}
+.swrp input{padding-left:36px;font-size:13px}
+.sico{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--mu);font-size:14px;pointer-events:none}
+.fsel{padding:11px 13px;min-width:130px}
+
+/* activity */
+.actvt{padding:14px 20px}
+.ait{display:flex;align-items:flex-start;gap:12px;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.04)}
+.ait:last-child{border-bottom:none}
+.adot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.atxt{font-size:12px;font-family:var(--mo);color:var(--tx)}
+.atm{font-size:10px;color:var(--mu);margin-top:2px}
+.ondot{width:7px;height:7px;border-radius:50%;background:var(--sa);
+  display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--sf);border:1px solid var(--bd2);border-radius:10px;
+  padding:11px 18px;font-size:12px;font-family:var(--mo);
+  display:flex;align-items:center;gap:9px;box-shadow:0 16px 48px rgba(0,0,0,.6);
+  opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);z-index:99999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.vw{display:none}.vw.on{display:block}
+.empty{text-align:center;padding:40px;color:var(--mu);font-family:var(--mo);font-size:13px}
+.empty .ei{font-size:36px;margin-bottom:10px}
+
+/* approval banner */
+.appr-banner{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(251,191,36,.05);border-bottom:1px solid rgba(251,191,36,.2)}
+.appr-info{font-size:12px;font-family:var(--mo)}
+.appr-info strong{color:var(--yl)}
+.appr-btns{display:flex;gap:8px;flex-shrink:0}
+.btn-approve{padding:6px 14px;border-radius:8px;border:none;background:rgba(0,229,160,.15);
+  color:var(--sa);font-family:var(--mo);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-approve:hover{background:rgba(0,229,160,.25)}
+.btn-reject{padding:6px 14px;border-radius:8px;border:none;background:rgba(239,68,68,.12);
+  color:var(--re);font-family:var(--mo);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-reject:hover{background:rgba(239,68,68,.22)}
+
+/* email preview */
+.email-preview{background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-top:14px}
+.ep-from{font-size:11px;color:var(--mu);font-family:var(--mo);margin-bottom:6px}
+.ep-subj{font-size:13px;font-weight:700;margin-bottom:10px}
+.ep-body{font-size:12px;font-family:var(--mo);color:var(--mu2);line-height:1.7;
+  white-space:pre-wrap;border-top:1px solid var(--bd);padding-top:10px}
+
+@media(max-width:768px){
+  .sb{display:none}
+  .sg4{grid-template-columns:repeat(2,1fr)}
+  .sg3{grid-template-columns:repeat(2,1fr)}
+  .r2{grid-template-columns:1fr}
+  .sbar{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+  LOGIN PAGE
+══════════════════════════════════════════ -->
+<div class="page active" id="pg-login">
+<div class="lw">
+  <div class="logo">
+    <div class="lmark" id="lmark">G</div>
+    <div class="ltxt">Grade<em id="ltxtem">Point</em></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" id="tabS" onclick="setTab('student')">🎓 Student</button>
+      <button class="tab" id="tabA" onclick="setTab('admin')">🛡️ Admin</button>
+      <button class="tab" id="tabR" onclick="setTab('register')">✍️ Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="bdg s" id="roleBdg">● Student Portal</div>
+      <h1 class="ttl" id="loginTtl">Welcome back</h1>
+      <p class="sub" id="loginSub">Sign in to view your grades &amp; progress</p>
+      <div style="height:18px"></div>
+
+      <div class="fld">
+        <label id="idLbl">Student ID</label>
+        <div class="fi">
+          <span class="fic">🪪</span>
+          <input type="text" id="loginId" placeholder="e.g. STU-2024-001" autocomplete="username">
+        </div>
+        <div class="hint">Format: <em id="idFmt">STU-YYYY-XXX</em></div>
+      </div>
+      <div class="fld">
+        <label>Password</label>
+        <div class="fi">
+          <span class="fic">🔑</span>
+          <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+          <button class="eybtn" type="button" onclick="toggleEye('loginPass',this)">👁</button>
+        </div>
+      </div>
+      <div class="opts">
+        <label class="chk"><input type="checkbox"> Remember me</label>
+        <span class="lnk" onclick="showToast('Password reset email sent to your institution mail.','info')">Forgot password?</span>
+      </div>
+      <button class="btnp" id="loginBtn" type="button" onclick="doLogin()">
+        <div class="binn" id="loginBi"><span class="bt" id="loginBt">Sign In</span><div class="spn"></div></div>
+      </button>
+
+      <div class="dvdr"><span>or sign in with Google</span></div>
+      <button class="gbtn" type="button" onclick="openGoogleAuth('login')">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Continue with Google
+      </button>
+      <div class="dvdr" style="margin-top:12px"><span>or other options</span></div>
+      <div class="sso2">
+        <button class="ssob" type="button" onclick="showToast('Microsoft SSO coming soon.','info')">
+          <svg width="13" height="13" viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#F25022"/><rect x="13" y="1" width="10" height="10" fill="#7FBA00"/><rect x="1" y="13" width="10" height="10" fill="#00A4EF"/><rect x="13" y="13" width="10" height="10" fill="#FFB900"/></svg>
+          Microsoft
+        </button>
+        <button class="ssob" type="button" onclick="showToast('GitHub SSO coming soon.','info')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+          GitHub
+        </button>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="regForm" style="display:none">
+      <div class="bdg b">✍ New Student Registration</div>
+      <h1 class="ttl">Create Account</h1>
+      <p class="sub">Register with email or Google — pending admin approval</p>
+      <div style="height:16px"></div>
+
+      <!-- Google register button -->
+      <button class="gbtn" type="button" onclick="openGoogleAuth('register')" style="margin-bottom:14px">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Register with Google
+      </button>
+
+      <div class="dvdr"><span>or fill form manually</span></div>
+
+      <div class="r2">
+        <div class="fld"><label>First Name</label>
+          <div class="fi"><span class="fic">👤</span><input type="text" id="rFirst" placeholder="First"></div></div>
+        <div class="fld"><label>Last Name</label>
+          <div class="fi"><span class="fic">👤</span><input type="text" id="rLast" placeholder="Last"></div></div>
+      </div>
+      <div class="fld"><label>Gmail / Email Address</label>
+        <div class="fi"><span class="fic">📧</span>
+          <input type="email" id="rEmail" placeholder="yourname@gmail.com"></div>
+        <div class="hint">Use your <em>@gmail.com</em> for faster verification</div>
+      </div>
+      <div class="r2">
+        <div class="fld"><label>Date of Birth</label>
+          <div class="fi"><span class="fic">🗓</span>
+            <input type="date" id="rDob"></div></div>
+        <div class="fld"><label>Gender</label>
+          <div class="fi"><span class="fic">⚥</span>
+            <select id="rGender">
+              <option value="">Select</option>
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select></div></div>
+      </div>
+      <div class="r2">
+        <div class="fld"><label>Course</label>
+          <div class="fi"><span class="fic">📚</span>
+            <select id="rCourse">
+              <option value="">Select</option>
+              <option>Science</option><option>Commerce</option>
+              <option>Arts</option><option>Engineering</option><option>Medical</option>
+            </select></div></div>
+        <div class="fld"><label>Year</label>
+          <div class="fi"><span class="fic">🏫</span>
+            <select id="rYear">
+              <option value="">Select</option>
+              <option>Year 1</option><option>Year 2</option>
+              <option>Year 3</option><option>Year 4</option>
+            </select></div></div>
+      </div>
+      <div class="fld"><label>Phone</label>
+        <div class="fi"><span class="fic">📱</span>
+          <input type="tel" id="rPhone" placeholder="+91 XXXXX XXXXX"></div></div>
+      <div class="fld"><label>Password</label>
+        <div class="fi"><span class="fic">🔑</span>
+          <input type="password" id="rPass" placeholder="Min 6 characters">
+          <button class="eybtn" type="button" onclick="toggleEye('rPass',this)">👁</button></div></div>
+      <div class="fld"><label>Confirm Password</label>
+        <div class="fi"><span class="fic">🔒</span>
+          <input type="password" id="rPass2" placeholder="Re-enter password">
+          <button class="eybtn" type="button" onclick="toggleEye('rPass2',this)">👁</button></div></div>
+
+      <button class="btnp" id="regBtn" type="button" onclick="doRegister()"
+        style="--ac:var(--bl);--gl:rgba(79,156,249,.18)">
+        <div class="binn" id="regBi"><span class="bt">Submit Registration</span><div class="spn"></div></div>
+      </button>
+    </div>
+  </div>
+  <div class="fn2">Need help? <a onclick="showToast('Contact: admin@gradepoint.edu','info')">Contact Admin</a></div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  PENDING APPROVAL PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="pg-pending">
+  <div class="pending-box">
+    <div class="pending-icon">⏳</div>
+    <h2>Registration Submitted!</h2>
+    <p>Your account is awaiting <strong>admin approval</strong>.</p>
+    <p>You will receive a confirmation email once approved.</p>
+    <div class="pid-display" id="pendingIdDisplay">STU-PENDING</div>
+    <div class="pending-steps">
+      <div class="step">
+        <div class="snum done">✓</div>
+        <div class="step-text"><strong>Registration submitted</strong><br>Your details have been received</div>
+      </div>
+      <div class="step">
+        <div class="snum">2</div>
+        <div class="step-text"><strong>Admin Review</strong><br>Admin will verify your information</div>
+      </div>
+      <div class="step">
+        <div class="snum">3</div>
+        <div class="step-text"><strong>Email Notification</strong><br>Approval confirmation sent to your Gmail</div>
+      </div>
+      <div class="step">
+        <div class="snum">4</div>
+        <div class="step-text"><strong>Login Enabled</strong><br>Use your Student ID and password to sign in</div>
+      </div>
+    </div>
+    <div class="email-preview">
+      <div class="ep-from">📧 From: noreply@gradepoint.edu → <span id="pendingEmailTo">you@gmail.com</span></div>
+      <div class="ep-subj">🎓 GradePoint — Registration Received</div>
+      <div class="ep-body" id="pendingEmailBody">Your registration is under review...</div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center">
+      <button class="bts btb" type="button" onclick="showPage('pg-login');setTab('student')">← Back to Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  STUDENT DASHBOARD
+══════════════════════════════════════════ -->
+<div class="page" id="pg-student">
+  <div class="sb">
+    <div class="sblogo">
+      <div class="sm sc">G</div><span>GradePoint</span>
+    </div>
+    <div class="nvsec">
+      <div class="nvlbl">Student</div>
+      <div class="nvi on" onclick="sNav(this,'sv-dash')"><span class="ni">📊</span>Dashboard</div>
+      <div class="nvi" onclick="sNav(this,'sv-grades')"><span class="ni">📋</span>My Grades</div>
+      <div class="nvi" onclick="sNav(this,'sv-attend')"><span class="ni">📅</span>Attendance</div>
+      <div class="nvi" onclick="sNav(this,'sv-profile')"><span class="ni">👤</span>Profile</div>
+    </div>
+    <div class="sbbot">
+      <div class="sbu">
+        <div class="ava" id="sAva" style="background:var(--sa)">S</div>
+        <div class="sbui">
+          <div class="un" id="sName">Student</div>
+          <div class="ui2" id="sIdSb">STU-000</div>
+        </div>
+        <span class="sblg" title="Sign Out" onclick="doLogout()">⎋</span>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="vw on" id="sv-dash">
+      <div class="phdr">
+        <div><h2 id="sWelcH">Hello, Student!</h2><p id="sWelcP">Here's your academic overview</p></div>
+      </div>
+      <div class="sgrid sg4">
+        <div class="sc"><div class="sv" style="color:var(--sa)" id="s_gpa">-</div><div class="sl">GPA</div><div class="sd up">Current term</div></div>
+        <div class="sc"><div class="sv" id="s_subs">6</div><div class="sl">Subjects</div><div class="sd" style="color:var(--mu2)">Enrolled</div></div>
+        <div class="sc"><div class="sv" style="color:var(--bl)" id="s_att">92%</div><div class="sl">Attendance</div><div class="sd up">↑ Good standing</div></div>
+        <div class="sc"><div class="sv" style="color:var(--yl)" id="s_rank">#-</div><div class="sl">Class Rank</div><div class="sd up">Based on GPA</div></div>
+      </div>
+      <div class="sec">
+        <div class="sech"><div><h3>Grade Summary</h3><p>Current term</p></div></div>
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Subject</th><th>Marks</th><th>Grade</th><th>Progress</th></tr></thead>
+          <tbody id="s_gradeTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="vw" id="sv-grades">
+      <div class="phdr"><div><h2>My Grades</h2><p>Detailed performance</p></div></div>
+      <div class="sec">
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Subject</th><th>Midterm</th><th>Final</th><th>Avg</th><th>Grade</th></tr></thead>
+          <tbody id="s_gradesDtl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="vw" id="sv-attend">
+      <div class="phdr"><div><h2>Attendance</h2><p>Subject-wise record</p></div></div>
+      <div class="sgrid sg3">
+        <div class="sc"><div class="sv" style="color:var(--sa)">46</div><div class="sl">Present</div></div>
+        <div class="sc"><div class="sv" style="color:var(--aa)">4</div><div class="sl">Absent</div></div>
+        <div class="sc"><div class="sv" style="color:var(--bl)">92%</div><div class="sl">Total %</div></div>
+      </div>
+      <div class="sec">
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Subject</th><th>Total</th><th>Present</th><th>Absent</th><th>%</th></tr></thead>
+          <tbody>
+            <tr><td>Mathematics</td><td>50</td><td>48</td><td>2</td><td><span class="pll A">96%</span></td></tr>
+            <tr><td>Physics</td><td>50</td><td>46</td><td>4</td><td><span class="pll B">92%</span></td></tr>
+            <tr><td>Chemistry</td><td>50</td><td>45</td><td>5</td><td><span class="pll B">90%</span></td></tr>
+            <tr><td>English</td><td>40</td><td>38</td><td>2</td><td><span class="pll A">95%</span></td></tr>
+            <tr><td>History</td><td>40</td><td>35</td><td>5</td><td><span class="pll C">87%</span></td></tr>
+            <tr><td>Computer Sci.</td><td>50</td><td>46</td><td>4</td><td><span class="pll B">92%</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="vw" id="sv-profile">
+      <div class="phdr"><div><h2>My Profile</h2><p>Personal information</p></div></div>
+      <div class="sec" style="padding:20px">
+        <div class="pcard" id="s_profCard"></div>
+        <table class="tbl"><thead><tr><th>Field</th><th>Details</th></tr></thead>
+        <tbody id="s_profTbl"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  ADMIN DASHBOARD
+══════════════════════════════════════════ -->
+<div class="page" id="pg-admin">
+  <div class="sb">
+    <div class="sblogo">
+      <div class="sm ac">G</div><span>GradePoint</span>
+    </div>
+    <div class="nvsec">
+      <div class="nvlbl">Admin</div>
+      <div class="nvi on" onclick="aNav(this,'av-dash')"><span class="ni">📊</span>Dashboard</div>
+      <div class="nvi" onclick="aNav(this,'av-pending')">
+        <span class="ni">⏳</span>Approvals
+        <span class="nvb o" id="aNbPend">0</span>
+      </div>
+      <div class="nvi" onclick="aNav(this,'av-students')">
+        <span class="ni">👥</span>Students
+        <span class="nvb b" id="aNbStu">0</span>
+      </div>
+      <div class="nvi" onclick="aNav(this,'av-logins')">
+        <span class="ni">🔐</span>Login Log
+        <span class="nvb g" id="aNbLog">0</span>
+      </div>
+      <div class="nvi" onclick="aNav(this,'av-grades')"><span class="ni">📋</span>Manage Grades</div>
+      <div class="nvi" onclick="aNav(this,'av-reports')"><span class="ni">📈</span>Reports</div>
+    </div>
+    <div class="sbbot">
+      <div class="sbu">
+        <div class="ava" style="background:var(--aa)">A</div>
+        <div class="sbui">
+          <div class="un">Administrator</div>
+          <div class="ui2" id="aIdSb">ADM-001</div>
+        </div>
+        <span class="sblg" title="Sign Out" onclick="doLogout()">⎋</span>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="vw on" id="av-dash">
+      <div class="phdr">
+        <div><h2>Admin Dashboard</h2><p>System overview</p></div>
+        <button class="bts bta" type="button" onclick="openAddModal()">+ Add Student</button>
+      </div>
+      <div class="sgrid sg4">
+        <div class="sc"><div class="sv" style="color:var(--aa)" id="a_tot">0</div><div class="sl">Total Students</div><div class="sd up" id="a_regToday">0 today</div></div>
+        <div class="sc"><div class="sv" style="color:var(--yl)" id="a_pend">0</div><div class="sl">Pending Approval</div><div class="sd" style="color:var(--mu2)">Awaiting review</div></div>
+        <div class="sc"><div class="sv" style="color:var(--bl)" id="a_avgGpa">0.0</div><div class="sl">Avg GPA</div><div class="sd up">↑ This term</div></div>
+        <div class="sc"><div class="sv" style="color:var(--sa)" id="a_active">0</div><div class="sl">Active Logins</div><div class="sd up">Right now</div></div>
+      </div>
+      <!-- Pending approvals quick section -->
+      <div class="sec" id="a_pendSec">
+        <div class="sech"><div><h3>⚠️ Pending Approvals</h3><p>Registrations awaiting your action</p></div>
+          <button class="bts btb" style="font-size:11px" onclick="aNav(document.querySelector('#pg-admin .nvi:nth-child(2)'),'av-pending')">View All</button>
+        </div>
+        <div id="a_pendQuick"></div>
+      </div>
+      <div class="sec">
+        <div class="sech"><div><h3>Recent Registrations</h3><p>Latest approved students</p></div></div>
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Course</th><th>Registered</th><th>Status</th></tr></thead>
+          <tbody id="a_recentTbl"></tbody>
+        </table></div>
+      </div>
+      <div class="sec">
+        <div class="sech"><div><h3>Live Login Activity</h3></div></div>
+        <div class="actvt" id="a_liveAct"></div>
+      </div>
+    </div>
+
+    <!-- PENDING APPROVALS -->
+    <div class="vw" id="av-pending">
+      <div class="phdr"><div><h2>Pending Approvals</h2><p>Review and approve student registrations</p></div></div>
+      <div class="sec" id="av_pendSec">
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Temp ID</th><th>Name / Email</th><th>Auth Method</th><th>Course</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <tbody id="a_pendTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="vw" id="av-students">
+      <div class="phdr">
+        <div><h2>All Students</h2><p id="a_stuCount">0 approved students</p></div>
+        <button class="bts bta" type="button" onclick="openAddModal()">+ Add Student</button>
+      </div>
+      <div class="sbar">
+        <div class="swrp"><span class="sico">🔍</span>
+          <input type="text" id="searchQ" placeholder="Search name, ID, email…" oninput="filterStudents()">
+        </div>
+        <select class="fsel" id="filterCourse" onchange="filterStudents()" style="padding:11px 13px;width:auto">
+          <option value="">All Courses</option>
+          <option>Science</option><option>Commerce</option><option>Arts</option>
+          <option>Engineering</option><option>Medical</option>
+        </select>
+      </div>
+      <div class="sec">
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>ID</th><th>Name / Email</th><th>Auth</th><th>Course</th><th>GPA</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="a_stuTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- LOGIN LOG -->
+    <div class="vw" id="av-logins">
+      <div class="phdr"><div><h2>Login Activity</h2><p>All access records</p></div></div>
+      <div class="sgrid sg3">
+        <div class="sc"><div class="sv" style="color:var(--sa)" id="l_ok">0</div><div class="sl">Successful Logins</div></div>
+        <div class="sc"><div class="sv" style="color:var(--aa)" id="l_fail">0</div><div class="sl">Failed Attempts</div></div>
+        <div class="sc"><div class="sv" id="l_tot">0</div><div class="sl">Total Entries</div></div>
+      </div>
+      <div class="sec">
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>User ID</th><th>Name</th><th>Role</th><th>Method</th><th>Time</th><th>Status</th><th>IP</th></tr></thead>
+          <tbody id="a_logTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- MANAGE GRADES -->
+    <div class="vw" id="av-grades">
+      <div class="phdr"><div><h2>Manage Grades</h2><p>Edit student marks</p></div></div>
+      <div class="sec">
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Student ID</th><th>Name</th><th>Math</th><th>Physics</th><th>Chem</th><th>English</th><th>GPA</th><th>Edit</th></tr></thead>
+          <tbody id="a_grTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="vw" id="av-reports">
+      <div class="phdr"><div><h2>Reports</h2><p>Academic statistics</p></div></div>
+      <div class="sgrid sg3">
+        <div class="sc"><div class="sv" style="color:var(--sa)">68%</div><div class="sl">A/B Students</div></div>
+        <div class="sc"><div class="sv" style="color:var(--yl)">22%</div><div class="sl">C Students</div></div>
+        <div class="sc"><div class="sv" style="color:var(--aa)">10%</div><div class="sl">D/F Students</div></div>
+      </div>
+      <div class="sec">
+        <div class="sech"><div><h3>Grade Distribution</h3></div></div>
+        <div style="overflow-x:auto"><table class="tbl">
+          <thead><tr><th>Grade</th><th>Count</th><th>%</th><th>Visual</th></tr></thead>
+          <tbody id="a_repTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  MODALS
+══════════════════════════════════════════ -->
+
+<!-- Google Auth Modal -->
+<div class="mbg" id="m-google">
+  <div class="modal" style="max-width:400px">
+    <div class="mhd">
+      <h3>Sign in with Google</h3>
+      <button class="mclose" type="button" onclick="closeModal('m-google')">✕</button>
+    </div>
+    <div class="goauth">
+      <div class="gicon">
+        <svg width="48" height="48" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+      </div>
+      <p>Choose an account to continue to <strong>GradePoint</strong></p>
+      <div class="gacc-list" id="gaccList"></div>
+      <div class="gdiv">or use another account</div>
+      <div class="fld" style="margin-bottom:10px">
+        <div class="fi"><span class="fic">📧</span>
+          <input type="email" id="gCustomEmail" placeholder="Enter Gmail address"></div>
+      </div>
+      <button class="gbtn" type="button" onclick="googleContinue()" style="margin-bottom:0">
+        <svg width="16" height="16" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Continue
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="mbg" id="m-add">
+  <div class="modal">
+    <div class="mhd"><h3>Add New Student</h3>
+      <button class="mclose" type="button" onclick="closeModal('m-add')">✕</button></div>
+    <div class="r2">
+      <div class="fld"><label>First Name</label>
+        <div class="fi"><span class="fic">👤</span><input type="text" id="mFirst" placeholder="First"></div></div>
+      <div class="fld"><label>Last Name</label>
+        <div class="fi"><span class="fic">👤</span><input type="text" id="mLast" placeholder="Last"></div></div>
+    </div>
+    <div class="fld"><label>Email (Gmail preferred)</label>
+      <div class="fi"><span class="fic">📧</span><input type="email" id="mEmail" placeholder="email@gmail.com"></div></div>
+    <div class="r2">
+      <div class="fld"><label>Course</label>
+        <div class="fi"><span class="fic">📚</span>
+          <select id="mCourse">
+            <option value="">Select</option>
+            <option>Science</option><option>Commerce</option><option>Arts</option>
+            <option>Engineering</option><option>Medical</option>
+          </select></div></div>
+      <div class="fld"><label>Year</label>
+        <div class="fi"><span class="fic">🏫</span>
+          <select id="mYear">
+            <option value="">Select</option>
+            <option>Year 1</option><option>Year 2</option>
+            <option>Year 3</option><option>Year 4</option>
+          </select></div></div>
+    </div>
+    <div class="fld"><label>Phone</label>
+      <div class="fi"><span class="fic">📱</span><input type="tel" id="mPhone" placeholder="+91 XXXXX XXXXX"></div></div>
+    <div class="fld"><label>Temp Password</label>
+      <div class="fi"><span class="fic">🔑</span><input type="text" id="mPass" placeholder="Leave blank to auto-generate"></div></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="bts btb" type="button" style="flex:1;padding:11px" onclick="closeModal('m-add')">Cancel</button>
+      <button class="bts bta" type="button" style="flex:2;padding:11px" onclick="adminAddStudent()">Add &amp; Notify</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Student Modal -->
+<div class="mbg" id="m-view">
+  <div class="modal">
+    <div class="mhd"><h3>Student Details</h3>
+      <button class="mclose" type="button" onclick="closeModal('m-view')">✕</button></div>
+    <div id="m-viewContent"></div>
+  </div>
+</div>
+
+<!-- Approve/Reject Confirm Modal -->
+<div class="mbg" id="m-approve">
+  <div class="modal" style="max-width:420px">
+    <div class="mhd"><h3 id="m-approveTitle">Approve Registration?</h3>
+      <button class="mclose" type="button" onclick="closeModal('m-approve')">✕</button></div>
+    <div id="m-approveBody"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="bts btb" type="button" style="flex:1;padding:11px" onclick="closeModal('m-approve')">Cancel</button>
+      <button class="bts" type="button" id="m-approveConfirmBtn" style="flex:2;padding:11px">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl">
+  <span id="toastIco">✓</span>
+  <span id="toastMsg">Message</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const ADMIN_CREDS = { id: 'ADM-001', pass: 'admin123' };
+
+// Demo Google accounts (simulated)
+const GOOGLE_ACCOUNTS = [
+  { name: 'Aisha Patel',   email: 'aisha.patel@gmail.com',   color: '#00b37a', linked: 'STU-2024-001' },
+  { name: 'Rohan Mehta',   email: 'rohan.mehta@gmail.com',   color: '#4285F4', linked: 'STU-2024-002' },
+  { name: 'Priya Sharma',  email: 'priya.sharma@gmail.com',  color: '#9c27b0', linked: null },
+];
+
+let students = [
+  { id:'STU-2024-001', first:'Aisha',  last:'Patel',  email:'aisha.patel@gmail.com',  phone:'+91 98765 43210', course:'Science',     year:'Year 2', dob:'2005-03-15', gender:'Female', pass:'student123', gpa:3.9, status:'active',   regDate:'2024-06-01', authMethod:'google',   grades:{Math:94,Physics:88,Chemistry:92,English:89,History:78,CS:96} },
+  { id:'STU-2024-002', first:'Rohan',  last:'Mehta',  email:'rohan.mehta@gmail.com',   phone:'+91 87654 32109', course:'Engineering', year:'Year 1', dob:'2006-07-22', gender:'Male',   pass:'student123', gpa:3.5, status:'active',   regDate:'2024-06-03', authMethod:'google',   grades:{Math:85,Physics:80,Chemistry:78,English:82,History:75,CS:88} },
+  { id:'STU-2024-003', first:'Priya',  last:'Sharma', email:'priya@institution.edu',   phone:'+91 76543 21098', course:'Commerce',    year:'Year 3', dob:'2003-11-08', gender:'Female', pass:'student123', gpa:3.7, status:'active',   regDate:'2024-06-05', authMethod:'email',    grades:{Math:90,Physics:85,Chemistry:88,English:93,History:82,CS:91} },
+  { id:'STU-2024-004', first:'Dev',    last:'Kapoor', email:'dev@institution.edu',     phone:'+91 65432 10987', course:'Arts',        year:'Year 2', dob:'2005-05-12', gender:'Male',   pass:'student123', gpa:2.9, status:'inactive', regDate:'2024-06-10', authMethod:'email',    grades:{Math:70,Physics:65,Chemistry:68,English:75,History:72,CS:65} },
+  { id:'STU-2024-005', first:'Neha',   last:'Singh',  email:'neha@institution.edu',    phone:'+91 54321 09876', course:'Medical',     year:'Year 4', dob:'2002-09-30', gender:'Female', pass:'student123', gpa:3.6, status:'active',   regDate:'2024-06-12', authMethod:'email',    grades:{Math:88,Physics:90,Chemistry:94,English:85,History:80,CS:87} },
+];
+
+// Pending registrations (awaiting admin approval)
+let pendingRegs = [
+  { tempId:'PEND-001', first:'Sania', last:'Khan',   email:'sania.khan@gmail.com',  phone:'+91 99887 76655', course:'Science',  year:'Year 1', dob:'2007-01-10', gender:'Female', pass:'test123', authMethod:'google',  submittedAt: timeNow(-25) },
+  { tempId:'PEND-002', first:'Arjun', last:'Verma',  email:'arjun.verma@gmail.com', phone:'+91 88776 65544', course:'Engineering', year:'Year 2', dob:'2005-05-20', gender:'Male',   pass:'test456', authMethod:'email',   submittedAt: timeNow(-10) },
+];
+
+let loginLog = [];
+let currentTab = 'student';
+let googleMode = 'login'; // 'login' or 'register'
+let selectedGoogleAcc = null;
+
+function timeNow(minusMin=0){
+  const d = new Date(Date.now() - minusMin*60000);
+  return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+
+function gradeFrom(s){ return s>=90?'A':s>=80?'B':s>=70?'C':s>=60?'D':'F'; }
+function calcGPA(g){ const v=Object.values(g); return (v.reduce((a,b)=>a+b,0)/v.length/100*4).toFixed(1); }
+function fmtIP(){ return '192.168.1.'+Math.floor(Math.random()*250+2); }
+const API_BASE = window.location.protocol === 'file:'
+  ? 'http://localhost:5000'
+  : `${window.location.protocol}//${window.location.hostname || 'localhost'}:5000`;
+const USE_BACKEND = new URLSearchParams(window.location.search).get('backend') === '1';
+function apiUrl(path){ return `${API_BASE}${path}`; }
+function getDemoStudentById(id){
+  return students.find(s => s.id === id && s.status === 'active');
+}
+function buildStudentDashboardData(student){
+  return {
+    id: student.id,
+    first: student.first,
+    last: student.last,
+    gpa: student.gpa,
+    subjects: Object.keys(student.grades).length,
+    attendance: 92,
+    grades: Object.entries(student.grades).map(([subject, marks]) => ({
+      subject,
+      marks: `${marks} / 100`,
+      grade: gradeFrom(marks)
+    }))
+  };
+}
+function handleSuccessfulLogin(id, role, name){
+  showToast(`${role === 'admin' ? 'Admin' : 'Student'} login successful!`, 'success');
+  if (role === 'admin') {
+    document.getElementById('aIdSb').textContent = id;
+    refreshAdminData();
+    setTimeout(() => showPage('pg-admin'), 800);
+    return;
+  }
+
+  if (!USE_BACKEND) {
+    const demoStudent = getDemoStudentById(id);
+    if (!demoStudent) {
+      showToast('No local student record was found.', 'error');
+      return;
+    }
+    setTimeout(() => loadStudentDash(buildStudentDashboardData(demoStudent)), 800);
+    return;
+  }
+
+  fetch(apiUrl(`/student/grades/${id}`))
+    .then(res => {
+      if (!res.ok) throw new Error(`Failed to load grades (${res.status})`);
+      return res.json();
+    })
+    .then(gradeData => {
+      const student = { id, first: name.split(' ')[0], last: name.split(' ')[1] || '', ...gradeData };
+      setTimeout(() => loadStudentDash(student), 800);
+    })
+    .catch(() => {
+      const demoStudent = getDemoStudentById(id);
+      if (!demoStudent) {
+        showToast('Logged in, but no student grade record was found.', 'error');
+        return;
+      }
+      setTimeout(() => loadStudentDash(buildStudentDashboardData(demoStudent)), 800);
+    });
+}
+function tryOfflineLogin(id, pass){
+  const adminId = 'ADM-001';
+  const adminPass = 'admin123';
+
+  if (currentTab === 'admin' && id === adminId && pass === adminPass) {
+    addLog(id, 'Admin User', 'Admin', 'Password', timeNow(), fmtIP(), 'success');
+    handleSuccessfulLogin(id, 'admin', 'Admin User');
+    showToast('Signed in with local demo data.', 'info');
+    return true;
+  }
+
+  const student = getDemoStudentById(id);
+  if (currentTab !== 'admin' && student && student.pass === pass) {
+    addLog(id, `${student.first} ${student.last}`, 'Student', 'Password', timeNow(), fmtIP(), 'success');
+    showToast('Signed in with local demo data.', 'info');
+    setTimeout(() => loadStudentDash(buildStudentDashboardData(student)), 800);
+    return true;
+  }
+
+  addLog(id, 'Unknown', currentTab === 'admin' ? 'Admin' : 'Student', 'Password', timeNow(), fmtIP(), 'failed');
+  showToast('Invalid login credentials.', 'error');
+  shakeInput('loginId');
+  return false;
+}
+function renderAdminDashboardFromLocalData(){
+  const activeStudents = students.filter(s => s.status === 'active');
+  const avgGpa = activeStudents.length
+    ? (activeStudents.reduce((sum, s) => sum + Number(s.gpa || 0), 0) / activeStudents.length).toFixed(1)
+    : '0.0';
+
+  const el_tot = document.getElementById('a_tot');
+  const el_pend = document.getElementById('a_pend');
+  const el_nbs = document.getElementById('aNbStu');
+  const el_nbp = document.getElementById('aNbPend');
+  const el_gpa = document.getElementById('a_avgGpa');
+  const el_count = document.getElementById('a_stuCount');
+
+  if(el_tot) el_tot.textContent = activeStudents.length;
+  if(el_pend) el_pend.textContent = pendingRegs.length;
+  if(el_nbs) el_nbs.textContent = activeStudents.length;
+  if(el_nbp) el_nbp.textContent = pendingRegs.length;
+  if(el_gpa) el_gpa.textContent = avgGpa;
+  if(el_count) el_count.textContent = activeStudents.length + ' approved students';
+
+  const stuTbl = document.getElementById('a_stuTbl');
+  if(stuTbl){
+    stuTbl.innerHTML = activeStudents.map(s => `
+      <tr>
+        <td>${s.id}</td>
+        <td>${s.first} ${s.last}</td>
+        <td><span class="grade-pill grade-${s.gpa >= 3.5 ? 'a' : s.gpa >= 2.5 ? 'b' : 'c'}">${s.gpa}</span></td>
+        <td><button class="btn-view" onclick="viewStu('${s.id}')">View</button></td>
+      </tr>
+    `).join('');
+  }
+
+  const el_nbl = document.getElementById('aNbLog');
+  const logTbl = document.getElementById('a_logTbl');
+  if(el_nbl) el_nbl.textContent = loginLog.length;
+  if(logTbl){
+    logTbl.innerHTML = [...loginLog].reverse().slice(0, 10).map(l => `
+      <tr>
+        <td>${l.name} (${l.uid})</td>
+        <td>${l.role}</td>
+        <td>${l.time}</td>
+        <td><span class="${l.status === 'success' ? 'success' : 'error'}">${l.status}</span></td>
+      </tr>
+    `).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// PAGE / VIEW HELPERS
+// ═══════════════════════════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function openModal(id){ document.getElementById(id).classList.add('op'); }
+function closeModal(id){ document.getElementById(id).classList.remove('op'); }
+
+// ═══════════════════════════════════════════════
+// LOGIN TAB SWITCH
+// ═══════════════════════════════════════════════
+function setTab(t){
+  currentTab = t;
+  const isA = t==='admin', isR = t==='register';
+  ['student','admin','register'].forEach(x=>{
+    const el = document.getElementById('tab'+x[0].toUpperCase()+x.slice(1));
+    if(el) el.classList.toggle('on', x===t);
+  });
+
+  document.getElementById('loginForm').style.display = isR ? 'none' : 'block';
+  document.getElementById('regForm').style.display   = isR ? 'block' : 'none';
+
+  document.getElementById('lmark').classList.toggle('am', isA);
+  document.getElementById('ltxtem').classList.toggle('am', isA);
+
+  document.documentElement.style.setProperty('--ac', isA?'var(--aa)':isR?'var(--bl)':'var(--sa)');
+  document.documentElement.style.setProperty('--gl', isA?'var(--ag)':isR?'rgba(79,156,249,.18)':'var(--sg)');
+
+  if(!isR){
+    document.getElementById('roleBdg').className  = 'bdg '+(isA?'a':'s');
+    document.getElementById('roleBdg').textContent = isA?'● Admin Portal':'● Student Portal';
+    document.getElementById('loginTtl').textContent = isA?'Admin Sign In':'Welcome back';
+    document.getElementById('loginSub').textContent = isA?'Manage students & grades':'Sign in to view your grades & progress';
+    document.getElementById('idLbl').textContent    = isA?'Admin ID':'Student ID';
+    document.getElementById('loginId').placeholder  = isA?'e.g. ADM-001':'e.g. STU-2024-0042';
+    document.getElementById('idFmt').textContent    = isA?'ADM-XXX':'STU-YYYY-XXX';
+    document.getElementById('loginBt').textContent  = isA?'Sign In as Admin':'Sign In';
+  }
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function toggleEye(id, btn){
+  const inp = document.getElementById(id);
+  inp.type = inp.type==='password' ? 'text' : 'password';
+  btn.textContent = inp.type==='password' ? '👁' : '🙈';
+}
+
+// ═══════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════
+function doLogin(){
+  const id   = (document.getElementById('loginId').value||'').trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!id || !pass){ showToast('Please fill in all fields.','error'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  const bi  = document.getElementById('loginBi');
+  bi.classList.add('ld'); btn.disabled = true;
+
+  if (!USE_BACKEND) {
+    bi.classList.remove('ld'); btn.disabled = false;
+    tryOfflineLogin(id, pass);
+    return;
+  }
+
+  fetch(apiUrl('/login'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: id, password: pass })
+  })
+  .then(async response => {
+    const data = await response.json().catch(() => null);
+    bi.classList.remove('ld'); btn.disabled = false;
+
+    if (!response.ok) {
+      const message = data?.message || `Server error (${response.status}).`;
+      showToast(message, 'error');
+      if (response.status === 401) shakeInput('loginId');
+      throw new Error(message);
+    }
+
+    if (data?.success) {
+      addLog(id, data.name || id, data.role === 'admin' ? 'Admin' : 'Student', 'Password', timeNow(), fmtIP(), 'success');
+      handleSuccessfulLogin(id, data.role, data.name || id);
+    } else {
+      showToast(data?.message || 'Invalid credentials.', 'error');
+      shakeInput('loginId');
+    }
+  })
+  .catch(error => {
+    bi.classList.remove('ld'); btn.disabled = false;
+    const isNetworkFailure = error instanceof TypeError || /network|fetch/i.test(error.message || '');
+    if (isNetworkFailure) {
+      tryOfflineLogin(id, pass);
+    }
+    console.error('Login error:', error);
+  });
+}
+
+function shakeInput(id){
+  const el = document.getElementById(id);
+  el.style.borderColor = 'var(--re)';
+  el.style.animation = 'none';
+  setTimeout(()=>{ el.style.borderColor=''; }, 1200);
+}
+
+// ═══════════════════════════════════════════════
+// GOOGLE AUTH (Simulated)
+// ═══════════════════════════════════════════════
+function openGoogleAuth(mode){
+  googleMode = mode;
+  selectedGoogleAcc = null;
+  document.getElementById('gCustomEmail').value = '';
+
+  // Build account list
+  const listEl = document.getElementById('gaccList');
+  listEl.innerHTML = GOOGLE_ACCOUNTS.map((acc,i)=>`
+    <div class="gacc" onclick="selectGoogleAcc(${i})">
+      <div class="gavt" style="background:${acc.color}">${acc.name[0]}</div>
+      <div>
+        <div class="gnm">${acc.name}</div>
+        <div class="gml">${acc.email}</div>
+      </div>
+      ${acc.linked && mode==='login' ? '<span style="margin-left:auto;font-size:10px;color:var(--sa);font-family:var(--mo)">Linked ✓</span>' : ''}
+    </div>`).join('');
+
+  openModal('m-google');
+}
+
+function selectGoogleAcc(i){
+  selectedGoogleAcc = GOOGLE_ACCOUNTS[i];
+  document.getElementById('gCustomEmail').value = selectedGoogleAcc.email;
+  // Highlight selection
+  document.querySelectorAll('#gaccList .gacc').forEach((el,idx)=>{
+    el.style.borderColor = idx===i ? 'var(--bl)' : '';
+    el.style.background  = idx===i ? '#111520' : '';
+  });
+}
+
+function googleContinue(){
+  const email = document.getElementById('gCustomEmail').value.trim();
+  if(!email || !email.includes('@')){ showToast('Enter a valid email address.','error'); return; }
+  if(!email.endsWith('@gmail.com') && !email.endsWith('@googlemail.com') && !email.includes('@')){
+    showToast('Please use a valid Gmail address.','error'); return;
+  }
+
+  closeModal('m-google');
+  const ip = fmtIP(), time = timeNow();
+
+  if(googleMode === 'login'){
+    // Check if any student has this email (google linked)
+    const stu = students.find(s=>s.email===email && s.status==='active');
+    if(stu){
+      addLog(stu.id, stu.first+' '+stu.last, 'Student','Google OAuth',time,ip,'success');
+      showToast('Google sign-in successful! Welcome, '+stu.first+'!','success');
+      setTimeout(()=>loadStudentDash(stu), 800);
+    } else {
+      const isPending = pendingRegs.find(p=>p.email===email);
+      if(isPending){
+        showToast('Your registration is pending admin approval.','info');
+      } else {
+        addLog(email,'Unknown','Student','Google OAuth',time,ip,'failed');
+        showToast('No account linked to '+email+'. Please register first.','error');
+      }
+    }
+  } else {
+    // Register via Google — check for duplicates
+    if(students.find(s=>s.email===email)){ showToast('An account with this email already exists.','error'); return; }
+    if(pendingRegs.find(p=>p.email===email)){ showToast('Already submitted. Awaiting approval.','info'); return; }
+
+    // Find name from known accounts or parse from email
+    const knownAcc = GOOGLE_ACCOUNTS.find(a=>a.email===email);
+    const nameParts = knownAcc ? knownAcc.name.split(' ') : [email.split('@')[0],''];
+    const tempId = 'PEND-'+String(pendingRegs.length+1).padStart(3,'0');
+
+    pendingRegs.push({
+      tempId, first:nameParts[0], last:nameParts[1]||'',
+      email, phone:'—', course:'', year:'', dob:'—', gender:'—',
+      pass: 'google_oauth_'+Math.random().toString(36).slice(-6),
+      authMethod:'google', submittedAt: timeNow()
+    });
+
+    showPendingPage(tempId, email, nameParts[0]+' '+(nameParts[1]||''), 'google');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// REGISTRATION (Email)
+// ═══════════════════════════════════════════════
+function doRegister(){
+  const f=v('rFirst'),l=v('rLast'),e=v('rEmail'),dob=v('rDob');
+  const g=v('rGender'),c=v('rCourse'),y=v('rYear'),ph=v('rPhone');
+  const p=v('rPass'),p2=v('rPass2');
+
+  if(!f||!l||!e||!dob||!g||!c||!y||!ph||!p){ showToast('Please fill all fields.','error'); return; }
+  if(!e.includes('@')){ showToast('Invalid email address.','error'); return; }
+  if(p!==p2){ showToast('Passwords do not match.','error'); return; }
+  if(p.length<6){ showToast('Password must be at least 6 characters.','error'); return; }
+  if(students.find(s=>s.email===e)){ showToast('Email already registered.','error'); return; }
+  if(pendingRegs.find(r=>r.email===e)){ showToast('Already submitted. Awaiting admin approval.','info'); return; }
+
+  const btn = document.getElementById('regBtn');
+  const bi  = document.getElementById('regBi');
+  bi.classList.add('ld'); btn.disabled = true;
+
+  setTimeout(()=>{
+    bi.classList.remove('ld'); btn.disabled = false;
+    const tempId = 'PEND-'+String(pendingRegs.length+1).padStart(3,'0');
+
+    pendingRegs.push({tempId,first:f,last:l,email:e,phone:ph,course:c,year:y,
+      dob,gender:g,pass:p,authMethod:'email',submittedAt:timeNow()});
+
+    // Clear form
+    ['rFirst','rLast','rEmail','rPhone','rPass','rPass2'].forEach(i=>document.getElementById(i).value='');
+    ['rDob'].forEach(i=>document.getElementById(i).value='');
+    ['rGender','rCourse','rYear'].forEach(i=>document.getElementById(i).value='');
+
+    showPendingPage(tempId, e, f+' '+l, 'email');
+  }, 1400);
+}
+
+function v(id){ return (document.getElementById(id).value||'').trim(); }
+
+function showPendingPage(tempId, email, name, method){
+  showPage('pg-pending');
+  document.getElementById('pendingIdDisplay').textContent = tempId;
+  document.getElementById('pendingEmailTo').textContent = email;
+  document.getElementById('pendingEmailBody').textContent =
+`Hello ${name},
+
+Thank you for registering with GradePoint!
+
+Your registration has been submitted successfully.
+
+Temp Reference ID : ${tempId}
+Auth Method       : ${method==='google'?'Google OAuth':'Email/Password'}
+Email             : ${email}
+
+What happens next:
+  1. Our admin team will review your application
+  2. Once approved, you'll receive your Student ID
+  3. You can then log in using your Student ID
+
+You will be notified at ${email} once approved.
+
+— GradePoint Team
+noreply@gradepoint.edu`;
+}
+
+// ═══════════════════════════════════════════════
+// STUDENT DASHBOARD
+// ═══════════════════════════════════════════════
+function loadStudentDash(stu){
+  showPage('pg-student');
+  document.getElementById('sAva').textContent = stu.first ? stu.first[0] : 'A';
+  document.getElementById('sName').textContent = stu.first + ' ' + (stu.last || '');
+  document.getElementById('sIdSb').textContent = stu.id;
+  document.getElementById('sWelcH').textContent = 'Hello, ' + (stu.first || 'Student') + '! 👋';
+  document.getElementById('sWelcP').textContent = stu.id + ' · Student';
+  document.getElementById('s_gpa').textContent = stu.gpa;
+  document.getElementById('s_subs').textContent = stu.grades.length;
+  document.getElementById('s_rank').textContent = '#1';
+
+  // Grade table
+  let rows = '';
+  stu.grades.forEach(g => {
+    const gradeClass = g.grade.toLowerCase();
+    rows += `<tr><td>${g.subject}</td><td>${g.marks}</td>
+      <td><span class="pll ${gradeClass}">${g.grade}</span></td>
+      <td><div class="gb"><div class="gbt"><div class="gbf" style="width:${parseInt(g.marks.split('/')[0])}%"></div></div>
+      <span style="font-size:10px;color:var(--mu2)">${g.marks}</span></div></td></tr>`;
+  });
+  document.getElementById('s_gradeTbl').innerHTML = rows;
+  document.getElementById('s_gradesDtl').innerHTML = rows.replace(/pll/g, 'grade-pill grade-');
+
+  // Profile card
+  document.getElementById('s_profCard').innerHTML = `
+    <div class="pava" style="background:var(--sa)">${stu.first ? stu.first[0] : 'S'}</div>
+    <div><div class="pnm">${stu.first || 'Student'} ${stu.last || ''}</div>
+    <div class="pid2">${stu.id}</div>
+    <div class="ptgs">
+      <span class="bdg s">🎓 Student</span>
+      <span class="bdg b">Active</span>
+    </div></div>`;
+
+  // Profile table
+  document.getElementById('s_profTbl').innerHTML = [
+    ['Full Name', stu.first + ' ' + (stu.last || '')],
+    ['Student ID', stu.id],
+    ['GPA', stu.gpa],
+    ['Subjects', stu.subjects],
+    ['Attendance', stu.attendance + '%']
+  ].map(([k,val])=>`<tr><td style="color:var(--mu2)">${k}</td><td>${val}</td></tr>`).join('');
+
+  // Navigate to dashboard
+  if(document.querySelector('#pg-student .nvi')){
+    document.querySelectorAll('#pg-student .nvi').forEach(n=>n.classList.remove('on'));
+    document.querySelector('#pg-student .nvi').classList.add('on');
+    document.querySelectorAll('#pg-student .vw').forEach(v=>v.classList.remove('on'));
+    const firstView = document.querySelector('#pg-student .vw');
+    if(firstView) firstView.classList.add('on');
+  }
+}
+
+function sNav(el, viewId){
+  document.querySelectorAll('#pg-student .nvi').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#pg-student .vw').forEach(v=>v.classList.remove('on'));
+  document.getElementById(viewId).classList.add('on');
+}
+
+// ═══════════════════════════════════════════════
+// ADMIN DATA REFRESH
+// ═══════════════════════════════════════════════
+function refreshAdminData(){
+  if (!USE_BACKEND) {
+    renderAdminDashboardFromLocalData();
+    return;
+  }
+
+  fetch(apiUrl('/admin/students'))
+  .then(res => res.json())
+  .then(data => {
+    // Update stats
+    const el_tot = document.getElementById('a_tot');
+    const el_pend = document.getElementById('a_pend');
+    const el_nbs = document.getElementById('aNbStu');
+    const el_nbp = document.getElementById('aNbPend');
+    const el_gpa = document.getElementById('a_avgGpa');
+    const el_count = document.getElementById('a_stuCount');
+    
+    if(el_tot) el_tot.textContent = data.total_students;
+    if(el_pend) el_pend.textContent = 0;
+    if(el_nbs) el_nbs.textContent = data.total_students;
+    if(el_nbp) el_nbp.textContent = 0;
+    if(el_gpa) el_gpa.textContent = data.avg_gpa;
+    if(el_count) el_count.textContent = data.total_students + ' approved students';
+
+    // Render student table
+    const stuTbl = document.getElementById('a_stuTbl');
+    if(stuTbl){
+      stuTbl.innerHTML = data.students.map(s => `
+        <tr>
+          <td>${s.id}</td>
+          <td>${s.name}</td>
+          <td><span class="grade-pill grade-${s.gpa >= 3.5 ? 'a' : s.gpa >= 2.5 ? 'b' : 'c'}">${s.gpa}</span></td>
+          <td><button class="btn-view" onclick="viewStu('${s.id}')">View</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // For logs
+    fetch(apiUrl('/admin/logs'))
+    .then(res => res.json())
+    .then(logs => {
+      const el_nbl = document.getElementById('aNbLog');
+      const logTbl = document.getElementById('a_logTbl');
+      
+      if(el_nbl) el_nbl.textContent = logs.length;
+      if(logTbl){
+        logTbl.innerHTML = logs.slice(0,10).map(l => `
+          <tr>
+            <td>${l.name} (${l.user_id})</td>
+            <td>${l.role}</td>
+            <td>${l.time}</td>
+            <td><span class="${l.status === 'login' ? 'success' : 'error'}">${l.status}</span></td>
+          </tr>
+        `).join('');
+      }
+    })
+    .catch(error => {
+      console.error('Error fetching logs:', error);
+      const logTbl = document.getElementById('a_logTbl');
+      if(logTbl) logTbl.innerHTML = '<tr><td colspan="4">Error loading logs</td></tr>';
+    });
+  })
+  .catch(error => {
+    console.error('Error fetching admin data:', error);
+    renderAdminDashboardFromLocalData();
+  });
+}
+
+function renderPendingQuick(){
+  const el = document.getElementById('a_pendQuick');
+  if(pendingRegs.length===0){
+    el.innerHTML='<div class="empty"><div class="ei">✅</div>No pending approvals</div>';
+    return;
+  }
+  el.innerHTML = pendingRegs.slice(0,3).map(p=>`
+    <div class="appr-banner">
+      <div class="appr-info">
+        <strong>${p.first} ${p.last}</strong> — ${p.email}
+        <span class="pll pending" style="margin-left:8px">${p.authMethod==='google'?'🔵 Google':'📧 Email'}</span>
+        · ${p.course||'Course TBD'} · Submitted ${p.submittedAt}
+      </div>
+      <div class="appr-btns">
+        <button class="btn-approve" onclick="confirmApprove('${p.tempId}')">✓ Approve</button>
+        <button class="btn-reject"  onclick="confirmReject('${p.tempId}')">✕ Reject</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderPendingTbl(){
+  const tb = document.getElementById('a_pendTbl');
+  if(pendingRegs.length===0){
+    tb.innerHTML='<tr><td colspan="6"><div class="empty"><div class="ei">✅</div>No pending registrations</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = pendingRegs.map(p=>`
+    <tr>
+      <td>${p.tempId}</td>
+      <td><div class="nm">${p.first} ${p.last}</div><div class="em">${p.email}</div></td>
+      <td><span class="pll ${p.authMethod==='google'?'B':'p'}">${p.authMethod==='google'?'🔵 Google':'📧 Email'}</span></td>
+      <td>${p.course||'—'}</td>
+      <td>${p.submittedAt}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn-approve" onclick="confirmApprove('${p.tempId}')">✓ Approve</button>
+        <button class="btn-reject"  onclick="confirmReject('${p.tempId}')">✕ Reject</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderRecentTbl(){
+  const rows = [...students].sort((a,b)=>b.regDate.localeCompare(a.regDate)).slice(0,6);
+  document.getElementById('a_recentTbl').innerHTML = rows.map(s=>`
+    <tr>
+      <td>${s.id}</td>
+      <td><div class="nm">${s.first} ${s.last}</div></td>
+      <td><div class="em">${s.email}</div></td>
+      <td>${s.course}</td><td>${s.regDate}</td>
+      <td><span class="pll ${s.status}">${s.status}</span></td>
+    </tr>`).join('');
+}
+
+function renderLiveAct(){
+  const el = document.getElementById('a_liveAct');
+  const recent = loginLog.slice(-6).reverse();
+  if(!recent.length){ el.innerHTML='<div class="empty"><div class="ei">🔐</div>No login activity yet</div>'; return; }
+  el.innerHTML = recent.map(l=>`
+    <div class="ait">
+      <div class="adot" style="background:${l.status==='success'?'var(--sa)':'var(--re)'}"></div>
+      <div>
+        <div class="atxt">${l.status==='success'?'<span class="ondot"></span>':''}
+          <strong>${l.name}</strong> (${l.uid}) · ${l.role} · ${l.method}</div>
+        <div class="atm">${l.time} · ${l.ip} · <span style="color:${l.status==='success'?'var(--sa)':'var(--re)'}">${l.status}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderStuTbl(list){
+  const tb = document.getElementById('a_stuTbl');
+  if(!list.length){ tb.innerHTML='<tr><td colspan="7"><div class="empty"><div class="ei">👥</div>No students found</div></td></tr>'; return; }
+  tb.innerHTML = list.map(s=>`
+    <tr>
+      <td>${s.id}</td>
+      <td><div class="nm">${s.first} ${s.last}</div><div class="em">${s.email}</div></td>
+      <td><span class="pll ${s.authMethod==='google'?'B':'p'}">${s.authMethod==='google'?'🔵 Google':'📧 Email'}</span></td>
+      <td>${s.course}</td>
+      <td style="color:${s.gpa>=3.5?'var(--sa)':s.gpa>=2.5?'var(--bl)':'var(--aa)'}">${s.gpa}</td>
+      <td><span class="pll ${s.status}">${s.status}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="bts btb" style="padding:4px 10px;font-size:10px" onclick="viewStu('${s.id}')">View</button>
+        <button class="bts" style="padding:4px 10px;font-size:10px;background:rgba(239,68,68,.1);color:var(--re);border:none;border-radius:7px;cursor:pointer" onclick="removeStu('${s.id}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderLogTbl(){
+  const all = loginLog.length;
+  const ok  = loginLog.filter(l=>l.status==='success').length;
+  const fail= loginLog.filter(l=>l.status==='failed').length;
+  document.getElementById('l_ok').textContent   = ok;
+  document.getElementById('l_fail').textContent = fail;
+  document.getElementById('l_tot').textContent  = all;
+
+  if(!all){ document.getElementById('a_logTbl').innerHTML='<tr><td colspan="7"><div class="empty"><div class="ei">🔐</div>No logs yet</div></td></tr>'; return; }
+  document.getElementById('a_logTbl').innerHTML = [...loginLog].reverse().map(l=>`
+    <tr>
+      <td>${l.uid}</td><td>${l.name}</td>
+      <td><span class="bdg ${l.role==='Admin'?'a':'s'}" style="margin:0">${l.role}</span></td>
+      <td><span class="pll ${l.method==='Google OAuth'?'B':'p'}">${l.method}</span></td>
+      <td>${l.time}</td>
+      <td><span class="pll ${l.status==='success'?'A':'F'}">${l.status}</span></td>
+      <td style="color:var(--mu)">${l.ip}</td>
+    </tr>`).join('');
+}
+
+function renderGrTbl(){
+  document.getElementById('a_grTbl').innerHTML = students.map(s=>`
+    <tr>
+      <td>${s.id}</td>
+      <td><div class="nm">${s.first} ${s.last}</div></td>
+      ${['Math','Physics','Chemistry','English'].map(sub=>`<td>${s.grades[sub]}</td>`).join('')}
+      <td style="color:var(--sa)">${s.gpa}</td>
+      <td><button class="bts btb" style="padding:4px 10px;font-size:10px" onclick="editGrade('${s.id}')">Edit</button></td>
+    </tr>`).join('');
+}
+
+function renderRepTbl(){
+  const grades = {A:0,B:0,C:0,D:0,F:0};
+  students.forEach(s=>Object.values(s.grades).forEach(m=>{ grades[gradeFrom(m)]++; }));
+  const tot = Object.values(grades).reduce((a,b)=>a+b,0) || 1;
+  const colors = {A:'var(--sa)',B:'var(--bl)',C:'var(--yl)',D:'var(--aa)',F:'var(--re)'};
+  document.getElementById('a_repTbl').innerHTML = Object.entries(grades).map(([g,c])=>{
+    const pct = Math.round(c/tot*100);
+    return `<tr><td><span class="pll ${g}">${g}</span></td><td>${c}</td><td>${pct}%</td>
+      <td><div class="gbt" style="max-width:160px"><div class="gbf" style="width:${pct}%;background:${colors[g]}"></div></div></td></tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// ADMIN ACTIONS
+// ═══════════════════════════════════════════════
+function confirmApprove(tempId){
+  const p = pendingRegs.find(r=>r.tempId===tempId);
+  if(!p) return;
+  document.getElementById('m-approveTitle').textContent = 'Approve Registration?';
+  document.getElementById('m-approveBody').innerHTML = `
+    <p style="font-size:13px;font-family:var(--mo);color:var(--mu2);line-height:1.6;margin-bottom:12px">
+      Approving <strong style="color:var(--tx)">${p.first} ${p.last}</strong> (${p.email})<br>
+      A Student ID will be generated and a confirmation email will be sent.
+    </p>
+    <div class="email-preview">
+      <div class="ep-from">📧 To: ${p.email}</div>
+      <div class="ep-subj">✅ GradePoint — Account Approved!</div>
+      <div class="ep-body">Hello ${p.first},\n\nYour GradePoint account has been APPROVED!\n\nYour Student ID will be shown below.\nPassword: (your registered password)\n\nYou can now log in at gradepoint.edu\n\n— GradePoint Admin</div>
+    </div>`;
+  const btn = document.getElementById('m-approveConfirmBtn');
+  btn.className = 'bts btg'; btn.textContent = '✓ Approve & Notify';
+  btn.onclick = () => { doApprove(tempId); closeModal('m-approve'); };
+  openModal('m-approve');
+}
+
+function confirmReject(tempId){
+  const p = pendingRegs.find(r=>r.tempId===tempId);
+  if(!p) return;
+  document.getElementById('m-approveTitle').textContent = 'Reject Registration?';
+  document.getElementById('m-approveBody').innerHTML = `
+    <p style="font-size:13px;font-family:var(--mo);color:var(--mu2);line-height:1.6;margin-bottom:12px">
+      Rejecting <strong style="color:var(--tx)">${p.first} ${p.last}</strong> (${p.email})<br>
+      The student will be notified via email.
+    </p>
+    <div class="email-preview">
+      <div class="ep-from">📧 To: ${p.email}</div>
+      <div class="ep-subj">❌ GradePoint — Registration Not Approved</div>
+      <div class="ep-body">Hello ${p.first},\n\nWe're sorry — your registration could not be approved at this time.\n\nPlease contact admin@gradepoint.edu for more information.\n\n— GradePoint Admin</div>
+    </div>`;
+  const btn = document.getElementById('m-approveConfirmBtn');
+  btn.className = 'bts'; btn.style.cssText='flex:2;padding:11px;background:rgba(239,68,68,.2);color:var(--re);border:none;border-radius:9px;cursor:pointer;font-weight:700';
+  btn.textContent = '✕ Reject & Notify';
+  btn.onclick = () => { doReject(tempId); closeModal('m-approve'); };
+  openModal('m-approve');
+}
+
+function doApprove(tempId){
+  const idx = pendingRegs.findIndex(r=>r.tempId===tempId);
+  if(idx===-1) return;
+  const p = pendingRegs.splice(idx, 1)[0];
+
+  const yr = new Date().getFullYear();
+  const newId = 'STU-'+yr+'-'+String(students.length+1).padStart(3,'0');
+  students.push({
+    id:newId, first:p.first, last:p.last, email:p.email, phone:p.phone,
+    course:p.course||'TBD', year:p.year||'Year 1', dob:p.dob, gender:p.gender||'—',
+    pass:p.pass, gpa:'0.0', status:'active',
+    regDate:new Date().toISOString().split('T')[0],
+    authMethod:p.authMethod,
+    grades:{Math:0,Physics:0,Chemistry:0,English:0,History:0,CS:0}
+  });
+  refreshAdminData();
+  showToast('✅ Approved! Student ID: '+newId+'. Email sent to '+p.email,'success');
+}
+
+function doReject(tempId){
+  const idx = pendingRegs.findIndex(r=>r.tempId===tempId);
+  if(idx===-1) return;
+  const p = pendingRegs.splice(idx, 1)[0];
+  refreshAdminData();
+  showToast('Rejection email sent to '+p.email,'info');
+}
+
+function openAddModal(){
+  ['mFirst','mLast','mEmail','mPhone'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('mPass').value='';
+  document.getElementById('mCourse').value='';
+  document.getElementById('mYear').value='';
+  openModal('m-add');
+}
+
+function adminAddStudent(){
+  const f=v('mFirst'),l=v('mLast'),e=v('mEmail'),c=v('mCourse'),y=v('mYear');
+  const ph=v('mPhone'),p=v('mPass')||'gp'+Math.random().toString(36).slice(-5);
+  if(!f||!l||!e||!c||!y){ showToast('Fill all required fields.','error'); return; }
+  if(students.find(s=>s.email===e)){ showToast('Email already exists.','error'); return; }
+
+  const yr = new Date().getFullYear();
+  const nid = 'STU-'+yr+'-'+String(students.length+1).padStart(3,'0');
+  const isGmail = e.endsWith('@gmail.com') || e.endsWith('@googlemail.com');
+  students.push({
+    id:nid,first:f,last:l,email:e,phone:ph||'—',course:c,year:y,
+    dob:'—',gender:'—',pass:p,gpa:'0.0',status:'active',
+    regDate:new Date().toISOString().split('T')[0],
+    authMethod:isGmail?'google':'email',
+    grades:{Math:0,Physics:0,Chemistry:0,English:0,History:0,CS:0}
+  });
+  refreshAdminData();
+  closeModal('m-add');
+  showToast('✅ '+nid+' added! Welcome email sent to '+e,'success');
+}
+
+function viewStu(id){
+  const s = students.find(x=>x.id===id); if(!s) return;
+  const authIcon = s.authMethod==='google'?'🔵 Google OAuth':'📧 Email';
+  document.getElementById('m-viewContent').innerHTML = `
+    <div class="pcard" style="margin-bottom:14px">
+      <div class="pava" style="background:var(--sa);width:56px;height:56px;font-size:22px">${s.first[0]}</div>
+      <div><div class="pnm">${s.first} ${s.last}</div>
+      <div class="pid2">${s.id}</div>
+      <div class="ptgs">
+        <span class="bdg s">🎓 Student</span>
+        <span class="bdg b">${s.course}</span>
+        <span class="bdg y">${authIcon}</span>
+      </div></div>
+    </div>
+    <table class="tbl" style="margin-bottom:12px">
+      <thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+      <tbody>${Object.entries(s.grades).map(([sub,m])=>`
+        <tr><td>${sub}</td><td>${m}/100</td>
+        <td><span class="pll ${gradeFrom(m)}">${gradeFrom(m)}</span></td></tr>`).join('')}
+      </tbody>
+    </table>
+    <table class="tbl">
+      <tbody>${[['Email',s.email],['Phone',s.phone],['Auth',authIcon],
+        ['GPA',s.gpa],['Status',s.status],['Registered',s.regDate]]
+        .map(([k,val])=>`<tr><td style="color:var(--mu2)">${k}</td><td>${val}</td></tr>`).join('')}
+      </tbody>
+    </table>`;
+  openModal('m-view');
+}
+
+function removeStu(id){
+  if(!confirm('Remove student '+id+'?')) return;
+  students = students.filter(s=>s.id!==id);
+  refreshAdminData();
+  showToast('Student removed.','info');
+}
+
+function editGrade(id){
+  const s = students.find(x=>x.id===id); if(!s) return;
+  const sub = prompt('Subject (Math / Physics / Chemistry / English / History / CS):');
+  if(!sub || !(sub in s.grades)){ showToast('Invalid subject name.','error'); return; }
+  const mark = parseInt(prompt('New mark (0–100):'));
+  if(isNaN(mark)||mark<0||mark>100){ showToast('Invalid mark.','error'); return; }
+  s.grades[sub] = mark;
+  s.gpa = calcGPA(s.grades);
+  refreshAdminData();
+  showToast('Grade updated for '+s.first+'!','success');
+}
+
+function filterStudents(){
+  const q = (document.getElementById('searchQ').value||'').toLowerCase();
+  const c = document.getElementById('filterCourse').value;
+  const filtered = students.filter(s=>{
+    const m = !q || [s.id,s.first,s.last,s.email].some(x=>x.toLowerCase().includes(q));
+    const cm = !c || s.course===c;
+    return m && cm;
+  });
+  document.getElementById('a_stuCount').textContent = filtered.length+' students';
+  renderStuTbl(filtered);
+}
+
+function aNav(el, viewId){
+  document.querySelectorAll('#pg-admin .nvi').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#pg-admin .vw').forEach(v=>v.classList.remove('on'));
+  document.getElementById(viewId).classList.add('on');
+  if(viewId==='av-students') filterStudents();
+  if(viewId==='av-logins')   renderLogTbl();
+  if(viewId==='av-pending')  renderPendingTbl();
+  if(viewId==='av-grades')   renderGrTbl();
+  if(viewId==='av-reports')  renderRepTbl();
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function addLog(uid, name, role, method, time, ip, status){
+  loginLog.push({uid,name,role,method,time,ip,status});
+}
+
+function doLogout(){
+  showPage('pg-login');
+  setTab('student');
+  document.getElementById('loginId').value='';
+  document.getElementById('loginPass').value='';
+  showToast('Signed out successfully.','info');
+}
+
+function showToast(msg, type='info'){
+  const el = document.getElementById('toastEl');
+  const ic = {success:'✓', error:'✕', info:'ℹ'};
+  const cl = {success:'var(--sa)', error:'var(--re)', info:'var(--bl)'};
+  document.getElementById('toastIco').textContent = ic[type]||'ℹ';
+  document.getElementById('toastIco').style.color = cl[type]||cl.info;
+  document.getElementById('toastMsg').textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 3500);
+}
+
+// Close modal on backdrop click
+document.querySelectorAll('.mbg').forEach(bg=>{
+  bg.addEventListener('click', e=>{ if(e.target===bg) bg.classList.remove('op'); });
+});
+
+// Enter key on login
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return;
+  if(!document.getElementById('pg-login').classList.contains('active')) return;
+  if(currentTab==='register') doRegister();
+  else doLogin();
+});
+
+// Seed demo logs
+addLog('ADM-001','Administrator','Admin','Password',timeNow(-60),'192.168.1.1','success');
+addLog('STU-2024-001','Aisha Patel','Student','Google OAuth',timeNow(-45),'192.168.1.12','success');
+addLog('STU-2024-003','Priya Sharma','Student','Password',timeNow(-32),'192.168.1.45','success');
+addLog('unknown-id','Unknown','Student','Password',timeNow(-18),'192.168.1.99','failed');
+addLog('STU-2024-002','Rohan Mehta','Student','Google OAuth',timeNow(-8),'192.168.1.78','success');
+</script>
+</body>
+</html>
